@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Yardstik • Background Check Cost Savings Calculator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --brand:#6D28D9;
+      --brand-600:#5B21B6;
+      --ink:#0a0f16;
+      --muted:#5b6471;
+      --bg:#ffffff;
+      --panel:#F7F7FB;
+      --border:#E9E7F5;
+      --ring:#A78BFA;
+    }
+    *{box-sizing:border-box}
+    body {margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);} 
+    .topbar {border-bottom:1px solid var(--border);background:#fff;}
+    .topbar .wrap {max-width:1200px;margin:0 auto;padding:16px 24px;display:flex;align-items:center;}
+    .logo {display:flex;align-items:center;gap:10px;font-weight:800;}
+    .glyph {width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,var(--brand),#C4B5FD);display:grid;place-items:center;}
+    .brand {font-size:18px;}
+    .hero {background:radial-gradient(1200px 500px at 80% -10%, #EEE9FF 0%, rgba(238,233,255,0) 60%) no-repeat;}
+    .hero .wrap {max-width:1200px;margin:0 auto;padding:48px 24px;}
+    .hero h1 {font-size:clamp(30px,5vw,46px);margin:0;}
+    .lead {color:var(--muted);font-size:18px;margin-top:12px;}
+    .btn {border:0;border-radius:10px;background:var(--brand);color:#fff;font-weight:700;padding:12px 16px;font-size:16px;cursor:pointer;transition:background .2s,box-shadow .2s,transform .06s;box-shadow:0 6px 18px rgba(110,60,188,.25)}
+    .btn:hover{background:var(--brand-600);box-shadow:0 8px 24px rgba(110,60,188,.35)}
+    .card {background:var(--panel);border:1px solid var(--border);border-radius:14px;max-width:1000px;margin:32px auto;}
+    .inner {padding:32px;}
+    label {display:block;font-weight:600;margin-bottom:6px;}
+    .input,.select {width:100%;background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;outline:none;transition:border-color .18s,box-shadow .18s}
+    .input:focus,.select:focus{border-color:var(--ring);box-shadow:0 0 0 3px rgba(167,139,250,.25)}
+    .row {display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+    .grow {flex:1;min-width:200px;}
+    .kpis {display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;}
+    .kpi {background:#fff;border:1px dashed var(--border);border-radius:12px;padding:12px;}
+    .kpi .label {color:var(--muted);font-size:12px;}
+    .kpi .value {font-size:20px;font-weight:800;}
+    .result {margin-top:12px;border:1px solid #efe7ff;background:#fcfaff;border-radius:12px;padding:14px;}
+    ul{margin:0 0 0 18px;padding:0}
+    .disclaimer {font-size:12px;color:var(--muted);margin-top:8px;}
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="wrap">
+      <div class="logo"><span class="glyph">Y</span><span class="brand">Yardstik</span></div>
+    </div>
+  </div>
+
+  <section class="hero">
+    <div class="wrap">
+      <h1>Yardstik Background Check Cost Savings Calculator</h1>
+      <p class="lead">Estimate your annual savings below.</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="inner">
+      <h2>Get your estimate here</h2>
+      <form id="calcForm" novalidate>
+        <label for="volume">Average screens</label>
+        <div class="row">
+          <div class="grow">
+            <input id="volume" class="input" type="number" min="1" placeholder="e.g., 120" required />
+          </div>
+          <div style="width:160px">
+            <select id="interval" class="select">
+              <option value="month" selected>per month</option>
+              <option value="year">per year</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn" style="margin-top:16px">Calculate savings</button>
+      </form>
+      <div id="result" class="result" hidden></div>
+      <div class="kpis">
+        <div class="kpi"><div class="label">Estimated annual spend</div><div id="kpiSpend" class="value">—</div></div>
+        <div class="kpi"><div class="label">Estimated annual savings (~20%)</div><div id="kpiSavings" class="value">—</div></div>
+      </div>
+      <h2 style="margin-top:32px;">Why Yardstik</h2>
+      <ul>
+        <li>Instant turnaround times — hours, not days</li>
+        <li>Dedicated CSM with &lt;10-minute human response</li>
+        <li>Compliance-ready, customizable packages</li>
+      </ul>
+      <button id="bookBtn" class="btn" style="margin-top:20px">Unlock Even More Savings</button>
+      <div class="disclaimer">*This is an estimate. You may unlock more savings depending on package selection, processes, and integrations.</div>
+    </div>
+  </section>
+
+  <script>
+  (function(){
+    const CONFIG = {
+      pricePerScreen: 15,
+      savingsPct: 0.20,
+      meetingUrl: 'https://meetings.salesloft.com/yardstik/Jakewoodrich'
+    };
+
+    const $ = s=>document.querySelector(s);
+    const fmtUSD = n => n==null?'—':Math.round(n).toLocaleString(undefined,{style:'currency',currency:'USD',maximumFractionDigits:0});
+
+    function computeAnnualChecks(volume, interval){
+      return interval==='year' ? volume : volume*12;
+    }
+    function computeSpend(annualChecks){
+      return annualChecks * CONFIG.pricePerScreen;
+    }
+    function computeSavings(annualSpend){
+      return Math.round(annualSpend * CONFIG.savingsPct);
+    }
+
+    const form = $('#calcForm');
+    const resultEl = $('#result');
+    const spendEl = $('#kpiSpend');
+    const saveEl = $('#kpiSavings');
+
+    form.addEventListener('submit', e=>{
+      e.preventDefault();
+      const volRaw = Number($('#volume').value);
+      const interval = $('#interval').value;
+      if(!volRaw || volRaw < 1){
+        resultEl.hidden = false;
+        resultEl.innerHTML = '<strong>Please enter a valid number of screens.</strong>';
+        return;
+      }
+      const annualChecks = computeAnnualChecks(volRaw, interval);
+      const annualSpend = computeSpend(annualChecks);
+      const annualSavings = computeSavings(annualSpend);
+      spendEl.textContent = fmtUSD(annualSpend);
+      saveEl.textContent = fmtUSD(annualSavings);
+      resultEl.hidden = false;
+      resultEl.innerHTML = `You're likely spending about <strong>${fmtUSD(annualSpend)}</strong> per year.<br>Yardstik could save you approximately <strong>${fmtUSD(annualSavings)}</strong> annually.`;
+    });
+
+    function openBooking(){
+      window.open(CONFIG.meetingUrl,'_blank','noopener');
+    }
+    $('#bookBtn').addEventListener('click',openBooking);
+
+    window.__ysCalc = { computeAnnualChecks, computeSpend, computeSavings, CONFIG };
+  })();
+  </script>
+</body>
+</html>
